@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chatgpt-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: chatgpt-pod
+  template:
+    metadata:
+      labels:
+        app: chatgpt-pod
+    spec:
+      containers:
+      - name: chatgptcontainer
+        image: ddadevconsulting/project1
+        ports:
+        - containerPort: 80
+        env:
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: openai-secret
+              key: API_KEY
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysvc-v2
+spec:
+  type: NodePort
+  selector:
+    app: chatgpt-pod
+  ports:
+    - protocol: TCP
+      port: 5000
+      targetPort: 80
+      nodePort: 30001
